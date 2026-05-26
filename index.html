@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo Unit Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #008080 0%, #006666 50%, #004d4d 100%);
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        h1::before {
+            content: '🔄';
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 10px;
+        }
+
+        .category-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .category-tab:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .category-tab.active {
+            background: white;
+            color: #008080;
+            font-weight: 600;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .converter-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+
+        .converter-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .converter-title {
+            color: #008080;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .converter-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-label {
+            display: block;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .input-row input {
+            flex: 2;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-row input:focus {
+            outline: none;
+            border-color: #008080;
+        }
+
+        .input-row select {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .swap-btn {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .swap-btn button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #008080, #006666);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 128, 128, 0.3);
+        }
+
+        .swap-btn button:hover {
+            transform: rotate(180deg);
+            box-shadow: 0 8px 25px rgba(0, 128, 128, 0.4);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #e6f7f7, #d4efef);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .result-label {
+            color: #008080;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #006666;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .result-unit {
+            color: #666;
+            font-size: 1rem;
+            margin-top: 5px;
+        }
+
+        .formula-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .formula-label {
+            color: #888;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .formula-text {
+            color: #333;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        .quick-values {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quick-label {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .quick-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 20px;
+            color: #333;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:hover {
+            background: #008080;
+            color: white;
+        }
+
+        .copy-btn {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background: #008080;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: #006666;
+            transform: translateY(-2px);
+        }
+
+        .copied {
+            background: #28a745 !important;
+        }
+
+        @media (max-width: 600px) {
+            .input-row {
+                flex-direction: column;
+            }
+            
+            .converter-card {
+                padding: 25px;
+            }
+            
+            .result-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Unit Converter</h1>
+            <p class="subtitle">Convert between different units instantly</p>
+        </header>
+
+        <div class="category-tabs">
+            <button class="category-tab active" data-category="length">📏 Length</button>
+            <button class="category-tab" data-category="weight">⚖️ Weight</button>
+            <button class="category-tab" data-category="temperature">🌡️ Temperature</button>
+            <button class="category-tab" data-category="area">📐 Area</button>
+            <button class="category-tab" data-category="volume">🧪 Volume</button>
+            <button class="category-tab" data-category="speed">🚀 Speed</button>
+            <button class="category-tab" data-category="time">⏱️ Time</button>
+            <button class="category-tab" data-category="data">💾 Data</button>
+        </div>
+
+        <div class="converter-card">
+            <div class="converter-header">
+                <div class="converter-icon" id="converterIcon">📏</div>
+                <h2 class="converter-title" id="converterTitle">Length Converter</h2>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">From</label>
+                <div class="input-row">
+                    <input type="number" id="inputValue" value="1" placeholder="Enter value">
+                    <select id="fromUnit"></select>
+                </div>
+            </div>
+
+            <div class="swap-btn">
+                <button onclick="swapUnits()" title="Swap units">⇅</button>
+            </div>
+
+            <div class="input-group">
+                <label class="input-label">To</label>
+                <div class="input-row">
+                    <input type="number" id="outputValue" readonly>
+                    <select id="toUnit"></select>
+                </div>
+            </div>
+
+            <div class="result-box">
+                <div class="result-label">Result</div>
+                <div class="result-value" id="resultValue">1</div>
+                <div class="result-unit" id="resultUnit">meter</div>
+            </div>
+
+            <div class="formula-box">
+                <div class="formula-label">Conversion Formula</div>
+                <div class="formula-text" id="formulaText">1 meter = 1 meter</div>
+            </div>
+
+            <div class="quick-values">
+                <div class="quick-label">Quick Values</div>
+                <div class="quick-btns" id="quickBtns"></div>
+            </div>
+
+            <center>
+                <button class="copy-btn" onclick="copyResult()">📋 Copy Result</button>
+            </center>
+        </div>
+    </div>
+
+    <script>
+        const categories = {
+            length: {
+                icon: '📏',
+                title: 'Length',
+                units: {
+                    'mm': 'Millimeter',
+                    'cm': 'Centimeter',
+                    'm': 'Meter',
+                    'km': 'Kilometer',
+                    'in': 'Inch',
+                    'ft': 'Foot',
+                    'yd': 'Yard',
+                    'mi': 'Mile'
+                },
+                toBase: { mm: 0.001, cm: 0.01, m: 1, km: 1000, in: 0.0254, ft: 0.3048, yd: 0.9144, mi: 1609.344 },
+                quick: [1, 5, 10, 50, 100, 1000]
+            },
+            weight: {
+                icon: '⚖️',
+                title: 'Weight',
+                units: {
+                    'mg': 'Milligram',
+                    'g': 'Gram',
+                    'kg': 'Kilogram',
+                    'oz': 'Ounce',
+                    'lb': 'Pound',
+                    'ton': 'Metric Ton'
+                },
+                toBase: { mg: 0.000001, g: 0.001, kg: 1, oz: 0.0283495, lb: 0.453592, ton: 1000 },
+                quick: [1, 5, 10, 50, 100, 1000]
+            },
+            temperature: {
+                icon: '🌡️',
+                title: 'Temperature',
+                units: {
+                    'C': 'Celsius',
+                    'F': 'Fahrenheit',
+                    'K': 'Kelvin'
+                },
+                special: true,
+                quick: [0, 20, 37, 100, 212, 373]
+            },
+            area: {
+                icon: '📐',
+                title: 'Area',
+                units: {
+                    'mm2': 'Square Millimeter',
+                    'cm2': 'Square Centimeter',
+                    'm2': 'Square Meter',
+                    'km2': 'Square Kilometer',
+                    'in2': 'Square Inch',
+                    'ft2': 'Square Foot',
+                    'ac': 'Acre',
+                    'ha': 'Hectare'
+                },
+                toBase: { mm2: 0.000001, cm2: 0.0001, m2: 1, km2: 1000000, in2: 0.00064516, ft2: 0.092903, ac: 4046.86, ha: 10000 },
+                quick: [1, 10, 100, 1000, 10000, 100000]
+            },
+            volume: {
+                icon: '🧪',
+                title: 'Volume',
+                units: {
+                    'ml': 'Milliliter',
+                    'l': 'Liter',
+                    'gal': 'Gallon (US)',
+                    'qt': 'Quart',
+                    'pt': 'Pint',
+                    'cup': 'Cup',
+                    'floz': 'Fluid Ounce'
+                },
+                toBase: { ml: 0.001, l: 1, gal: 3.78541, qt: 0.946353, pt: 0.473176, cup: 0.236588, floz: 0.0295735 },
+                quick: [1, 5, 10, 50, 100, 1000]
+            },
+            speed: {
+                icon: '🚀',
+                title: 'Speed',
+                units: {
+                    'mps': 'Meters/Second',
+                    'kph': 'Kilometers/Hour',
+                    'mph': 'Miles/Hour',
+                    'knot': 'Knot',
+                    'fps': 'Feet/Second'
+                },
+                toBase: { mps: 1, kph: 0.277778, mph: 0.44704, knot: 0.514444, fps: 0.3048 },
+                quick: [1, 10, 50, 100, 1000, 10000]
+            },
+            time: {
+                icon: '⏱️',
+                title: 'Time',
+                units: {
+                    'ms': 'Millisecond',
+                    's': 'Second',
+                    'min': 'Minute',
+                    'hr': 'Hour',
+                    'day': 'Day',
+                    'wk': 'Week',
+                    'yr': 'Year'
+                },
+                toBase: { ms: 0.001, s: 1, min: 60, hr: 3600, day: 86400, wk: 604800, yr: 31536000 },
+                quick: [1, 60, 3600, 86400, 604800, 31536000]
+            },
+            data: {
+                icon: '💾',
+                title: 'Data',
+                units: {
+                    'bit': 'Bit',
+                    'byte': 'Byte',
+                    'kb': 'Kilobyte',
+                    'mb': 'Megabyte',
+                    'gb': 'Gigabyte',
+                    'tb': 'Terabyte'
+                },
+                toBase: { bit: 0.125, byte: 1, kb: 1024, mb: 1048576, gb: 1073741824, tb: 1099511627776 },
+                quick: [1, 1024, 1048576, 1073741824, 1099511627776]
+            }
+        };
+
+        let currentCategory = 'length';
+
+        function init() {
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    setCategory(tab.dataset.category);
+                });
+            });
+
+            document.getElementById('inputValue').addEventListener('input', convert);
+            document.getElementById('fromUnit').addEventListener('change', convert);
+            document.getElementById('toUnit').addEventListener('change', convert);
+
+            setCategory('length');
+        }
+
+        function setCategory(category) {
+            currentCategory = category;
+            const cat = categories[category];
+
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.category === category);
+            });
+
+            document.getElementById('converterIcon').textContent = cat.icon;
+            document.getElementById('converterTitle').textContent = cat.title + ' Converter';
+
+            const fromSelect = document.getElementById('fromUnit');
+            const toSelect = document.getElementById('toUnit');
+            
+            fromSelect.innerHTML = '';
+            toSelect.innerHTML = '';
+
+            Object.entries(cat.units).forEach(([key, name]) => {
+                fromSelect.innerHTML += `<option value="${key}">${name}</option>`;
+                toSelect.innerHTML += `<option value="${key}">${name}</option>`;
+            });
+
+            // Set default to second unit
+            const keys = Object.keys(cat.units);
+            if (keys.length > 1) {
+                toSelect.value = keys[1];
+            }
+
+            // Quick values
+            const quickBtns = document.getElementById('quickBtns');
+            quickBtns.innerHTML = cat.quick.map(val => 
+                `<button class="quick-btn" onclick="setQuickValue(${val})">${formatNumber(val)}</button>`
+            ).join('');
+
+            convert();
+        }
+
+        function convert() {
+            const cat = categories[currentCategory];
+            const input = parseFloat(document.getElementById('inputValue').value) || 0;
+            const from = document.getElementById('fromUnit').value;
+            const to = document.getElementById('toUnit').value;
+
+            let result;
+
+            if (currentCategory === 'temperature') {
+                result = convertTemperature(input, from, to);
+            } else {
+                const baseValue = input * cat.toBase[from];
+                result = baseValue / cat.toBase[to];
+            }
+
+            document.getElementById('outputValue').value = formatNumber(result);
+            document.getElementById('resultValue').textContent = formatNumber(result);
+            document.getElementById('resultUnit').textContent = cat.units[to];
+
+            // Formula
+            let formula;
+            if (currentCategory === 'temperature') {
+                formula = getTemperatureFormula(from, to);
+            } else {
+                const ratio = cat.toBase[from] / cat.toBase[to];
+                formula = `1 ${cat.units[from]} = ${formatNumber(ratio)} ${cat.units[to]}`;
+            }
+            document.getElementById('formulaText').textContent = formula;
+        }
+
+        function convertTemperature(value, from, to) {
+            if (from === to) return value;
+            
+            let celsius;
+            // Convert to Celsius first
+            switch (from) {
+                case 'C': celsius = value; break;
+                case 'F': celsius = (value - 32) * 5/9; break;
+                case 'K': celsius = value - 273.15; break;
+            }
+            
+            // Convert from Celsius to target
+            switch (to) {
+                case 'C': return celsius;
+                case 'F': return celsius * 9/5 + 32;
+                case 'K': return celsius + 273.15;
+            }
+        }
+
+        function getTemperatureFormula(from, to) {
+            const formulas = {
+                'C-F': '°F = (°C × 9/5) + 32',
+                'F-C': '°C = (°F - 32) × 5/9',
+                'C-K': 'K = °C + 273.15',
+                'K-C': '°C = K - 273.15',
+                'F-K': 'K = (°F - 32) × 5/9 + 273.15',
+                'K-F': '°F = (K - 273.15) × 9/5 + 32'
+            };
+            return formulas[`${from}-${to}`] || 'Same unit';
+        }
+
+        function swapUnits() {
+            const from = document.getElementById('fromUnit');
+            const to = document.getElementById('toUnit');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+            convert();
+        }
+
+        function setQuickValue(value) {
+            document.getElementById('inputValue').value = value;
+            convert();
+        }
+
+        function formatNumber(num) {
+            if (Math.abs(num) < 0.000001 || Math.abs(num) > 999999999) {
+                return num.toExponential(6);
+            }
+            if (Number.isInteger(num)) return num.toString();
+            return parseFloat(num.toPrecision(10)).toString();
+        }
+
+        function copyResult() {
+            const result = document.getElementById('resultValue').textContent;
+            const unit = document.getElementById('resultUnit').textContent;
+            navigator.clipboard.writeText(`${result} ${unit}`);
+            
+            const btn = document.querySelector('.copy-btn');
+            btn.textContent = '✓ Copied!';
+            btn.classList.add('copied');
+            setTimeout(() => {
+                btn.textContent = '📋 Copy Result';
+                btn.classList.remove('copied');
+            }, 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
